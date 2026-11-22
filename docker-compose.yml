@@ -3,6 +3,12 @@ version: "3.8"
 services:
   stremio-server:
     image: stremio/server:latest@sha256:20df90d6a1848a136165d8b05d9bc762c42dca3c03b573297e495e9f44f6977e
+    healthcheck:
+      test: ["CMD", "node", "-e", "const http=require('http');const req=http.get('http://127.0.0.1:11470/settings',r=>{r.resume();process.exit(r.statusCode>=200&&r.statusCode<400?0:1)});req.setTimeout(4000,()=>{req.destroy();process.exit(1)});req.on('error',()=>process.exit(1));"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     init: true
     user: "65532:65532"
     read_only: true
@@ -40,6 +46,12 @@ services:
 
   stremio-web:
     image: stremio-web-official:development
+    healthcheck:
+      test: ["CMD", "node", "-e", "const http=require('http');const req=http.get('http://127.0.0.1:8080/',r=>{r.resume();process.exit(r.statusCode>=200&&r.statusCode<400?0:1)});req.setTimeout(4000,()=>{req.destroy();process.exit(1)});req.on('error',()=>process.exit(1));"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     init: true
     read_only: true
     cap_drop:
